@@ -7,16 +7,18 @@ public class Song {
     private String album;
     private int durationSeconds;
     private String audioUrl;
+    private String youtubeId;
 
     public Song() {}
 
-    public Song(int id, String title, String artist, String album, int durationSeconds, String audioUrl) {
+    public Song(int id, String title, String artist, String album, int durationSeconds, String audioUrl, String youtubeId) {
         this.id = id;
         this.title = title;
         this.artist = artist;
         this.album = album;
         this.durationSeconds = durationSeconds;
         this.audioUrl = audioUrl;
+        this.youtubeId = youtubeId;
     }
 
     public int getId() { return id; }
@@ -36,4 +38,7 @@ public class Song {
 
     public String getAudioUrl() { return audioUrl; }
     public void setAudioUrl(String audioUrl) { this.audioUrl = audioUrl; }
+
+    public String getYoutubeId() { return youtubeId; }
+    public void setYoutubeId(String youtubeId) { this.youtubeId = youtubeId; }
 }

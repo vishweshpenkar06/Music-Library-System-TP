@@ -62,9 +62,12 @@ public class SongRepository {
         String url = song.getAudioUrl() != null && !song.getAudioUrl().isBlank() 
                      ? song.getAudioUrl() 
                      : "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+        String ytid = song.getYoutubeId() != null && !song.getYoutubeId().isBlank()
+                     ? song.getYoutubeId()
+                     : "fJ9rUzIMcZQ";
         jdbcTemplate.update(
-            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url) VALUES (?, ?, ?, ?, ?)",
-            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url
+            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url, youtube_id) VALUES (?, ?, ?, ?, ?, ?)",
+            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url, ytid
         );
     }
 

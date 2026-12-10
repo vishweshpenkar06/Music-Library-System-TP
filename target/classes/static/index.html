@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aura 3D Music Experience</title>
+    <title>Aura 3D Music Experience with YouTube Real-Time Playback</title>
     <!-- Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
@@ -36,7 +36,7 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-            padding-bottom: 110px; /* Space for sticky player */
+            padding-bottom: 120px;
         }
 
         header {
@@ -161,7 +161,6 @@
             gap: 0.5rem;
         }
 
-        /* 3D Vinyl Turntable Card */
         #turntable-container {
             width: 100%;
             height: 320px;
@@ -186,7 +185,7 @@
             bottom: 1rem;
             left: 1rem;
             right: 1rem;
-            background: rgba(15, 23, 42, 0.75);
+            background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(8px);
             padding: 0.75rem 1rem;
             border-radius: 0.5rem;
@@ -237,17 +236,12 @@
             box-shadow: 0 6px 25px rgba(139, 92, 246, 0.4);
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
-
         button.danger {
             background-color: rgba(244, 63, 94, 0.15);
             color: var(--danger);
             border: 1px solid rgba(244, 63, 94, 0.3);
             box-shadow: none;
         }
-
         button.danger:hover {
             background-color: var(--danger);
             color: white;
@@ -256,9 +250,6 @@
         button.secondary {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border);
-        }
-        button.secondary:hover {
-            background: rgba(255, 255, 255, 0.15);
         }
 
         table {
@@ -281,10 +272,6 @@
             letter-spacing: 0.05em;
         }
 
-        tr {
-            transition: background-color 0.15s;
-        }
-
         tr:hover {
             background-color: var(--bg-surface-hover);
         }
@@ -298,10 +285,6 @@
         @media(max-width: 900px) {
             .grid-2 {
                 grid-template-columns: 1fr;
-            }
-            header {
-                flex-direction: column;
-                gap: 1rem;
             }
         }
 
@@ -320,9 +303,7 @@
             cursor: pointer;
             color: var(--primary-light);
             font-weight: 500;
-            transition: color 0.15s;
         }
-
         .clickable:hover {
             color: var(--text-main);
             text-decoration: underline;
@@ -332,11 +313,9 @@
             position: relative;
             margin-bottom: 1.5rem;
         }
-
         .search-container input {
             padding-left: 2.75rem;
         }
-
         .search-icon {
             position: absolute;
             left: 1rem;
@@ -345,7 +324,28 @@
             color: var(--text-muted);
         }
 
-        /* Sticky Bottom Music Player */
+        /* Hidden YouTube Iframe Player Container */
+        #youtube-player-container {
+            position: fixed;
+            bottom: 110px;
+            right: 2rem;
+            width: 320px;
+            height: 180px;
+            background: #000;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            z-index: 1000;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            display: none;
+        }
+        #youtube-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Sticky Bottom Music Player Bar */
         #sticky-player {
             position: fixed;
             bottom: 0;
@@ -355,26 +355,18 @@
             backdrop-filter: blur(20px);
             border-top: 1px solid var(--border);
             padding: 1rem 2.5rem;
-            display: grid;
-            grid-template-columns: 300px 1fr 200px;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 2rem;
-            z-index: 1000;
+            z-index: 1100;
             box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
-        }
-
-        @media(max-width: 900px) {
-            #sticky-player {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-                padding: 1rem;
-            }
         }
 
         .player-info {
             display: flex;
             align-items: center;
             gap: 1rem;
+            min-width: 250px;
         }
 
         .album-art-placeholder {
@@ -394,6 +386,8 @@
             flex-direction: column;
             align-items: center;
             gap: 0.5rem;
+            flex: 1;
+            max-width: 600px;
         }
 
         .player-buttons {
@@ -415,9 +409,7 @@
             align-items: center;
             justify-content: center;
             transition: background 0.2s, transform 0.1s;
-            box-shadow: none;
         }
-
         .control-btn.play-pause {
             background: var(--primary);
             width: 48px;
@@ -425,58 +417,15 @@
             font-size: 1.4rem;
             box-shadow: 0 0 20px var(--glow);
         }
-
         .control-btn:hover {
             background: rgba(255, 255, 255, 0.1);
             transform: scale(1.05);
         }
 
-        .control-btn.play-pause:hover {
-            background: var(--primary-hover);
-        }
-
-        .progress-bar-container {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            width: 100%;
-            max-width: 600px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .seek-slider {
-            flex: 1;
-            height: 5px;
-            -webkit-appearance: none;
-            background: var(--border);
-            border-radius: 3px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        .seek-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--primary-light);
-            cursor: pointer;
-            box-shadow: 0 0 10px var(--primary);
-        }
-
-        .player-volume {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            justify-content: flex-end;
-        }
-
         /* Toast notification */
         #toast {
             position: fixed;
-            bottom: 130px;
+            bottom: 140px;
             right: 2rem;
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -492,11 +441,7 @@
             z-index: 2000;
             font-weight: 500;
         }
-
-        #toast.show {
-            transform: translateY(0);
-        }
-
+        #toast.show { transform: translateY(0); }
         #toast.success { border-left: 4px solid var(--success); }
         #toast.error { border-left: 4px solid var(--danger); }
     </style>
@@ -505,7 +450,7 @@
 
     <header>
         <div class="logo">
-            🎧 <span>Aura 3D Music Experience</span>
+            🎧 <span>Aura 3D Music Experience (YouTube Real-Time)</span>
         </div>
         <div class="stats-ribbon" id="stats-ribbon">
             <div class="stat-item">Songs: <b id="stat-songs">0</b></div>
@@ -532,7 +477,7 @@
                         <div class="turntable-overlay">
                             <div>
                                 <div id="current-playing-title" style="font-weight: 700; font-size: 0.9rem;">Select a Track</div>
-                                <div id="current-playing-artist" style="font-size: 0.75rem; color: var(--text-muted);">Ready to play</div>
+                                <div id="current-playing-artist" style="font-size: 0.75rem; color: var(--text-muted);">Ready to play real original song</div>
                             </div>
                             <span class="badge" id="deck-status">IDLE</span>
                         </div>
@@ -541,7 +486,7 @@
 
                 <!-- Add New Track Form -->
                 <div class="card" style="margin-bottom: 0;">
-                    <h2>✨ Add New Track & Stream URL</h2>
+                    <h2>✨ Add New Track & YouTube ID</h2>
                     <form id="add-song-form" onsubmit="handleSongSubmit(event)">
                         <div class="form-grid">
                             <input type="text" id="song-title" placeholder="Song Title" required>
@@ -550,7 +495,7 @@
                             <input type="number" id="song-duration" placeholder="Duration (seconds)" min="1" required>
                         </div>
                         <div style="margin-bottom: 1.25rem;">
-                            <input type="url" id="song-audio-url" placeholder="Direct Audio Stream URL (optional .mp3)">
+                            <input type="text" id="song-youtube-id" placeholder="YouTube Video ID (e.g. fJ9rUzIMcZQ)">
                         </div>
                         <button type="submit">Add Track to Library</button>
                     </form>
@@ -562,7 +507,7 @@
                     <span class="search-icon">🔍</span>
                     <input type="text" id="search-input" placeholder="Search tracks by title or artist..." oninput="handleSearch()">
                 </div>
-                <h2>Music Catalog</h2>
+                <h2>Music Catalog (Real Original YouTube Playback)</h2>
                 <table>
                     <thead>
                         <tr>
@@ -636,7 +581,7 @@
             <div class="card">
                 <h2>📑 Create Custom Playlist</h2>
                 <div class="form-grid" style="grid-template-columns: 1fr auto; margin-bottom: 0;">
-                    <input type="text" id="playlist-name-input" placeholder="Playlist Name (e.g., Chill Vibes)">
+                    <input type="text" id="playlist-name-input" placeholder="Playlist Name (e.g., YouTube Mega Mix)">
                     <button onclick="handleCreatePlaylist()">Create Playlist</button>
                 </div>
             </div>
@@ -674,7 +619,12 @@
         </div>
     </main>
 
-    <!-- STICKY BOTTOM AUDIO PLAYER -->
+    <!-- FLOATING YOUTUBE PLAYER WIDGET -->
+    <div id="youtube-player-container">
+        <iframe id="youtube-iframe" src="" allow="autoplay"></iframe>
+    </div>
+
+    <!-- STICKY BOTTOM MUSIC PLAYER BAR -->
     <div id="sticky-player">
         <div class="player-info">
             <div class="album-art-placeholder">🎵</div>
@@ -690,26 +640,21 @@
                 <button class="control-btn play-pause" id="play-pause-btn" onclick="togglePlayPause()" title="Play/Pause">▶</button>
                 <button class="control-btn" onclick="playNext()" title="Next">⏭</button>
             </div>
-            <div class="progress-bar-container">
-                <span id="current-time">0:00</span>
-                <input type="range" class="seek-slider" id="seek-slider" value="0" min="0" max="100" oninput="seekAudio(this.value)">
-                <span id="total-duration">0:00</span>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Playing Real Original YouTube Audio & Video
             </div>
         </div>
 
-        <div class="player-volume">
-            <span>🔊</span>
-            <input type="range" class="seek-slider" id="volume-slider" value="80" min="0" max="100" oninput="setVolume(this.value)" style="max-width: 100px;">
+        <div>
+            <button class="secondary" onclick="toggleVideoView()" id="toggle-video-btn" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Show Video View</button>
         </div>
     </div>
 
     <div id="toast"></div>
 
-    <audio id="audio-element" preload="none"></audio>
-
     <script>
         // --- THREE.JS 3D TURNTABLE SETUP ---
-        let scene, camera, renderer, vinylRecord, tonearm;
+        let scene, camera, renderer, vinylRecord;
         let isVinylSpinning = false;
 
         function init3D() {
@@ -723,30 +668,24 @@
             renderer.setSize(container.clientWidth, container.clientHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
 
-            // Lighting
             const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
             scene.add(ambientLight);
             const pointLight = new THREE.PointLight(0x8b5cf6, 3, 50);
             pointLight.position.set(2, 5, 2);
             scene.add(pointLight);
 
-            // Turntable Platter Base
             const platterGeo = new THREE.CylinderGeometry(2.2, 2.2, 0.2, 32);
             const platterMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 });
             const platter = new THREE.Mesh(platterGeo, platterMat);
             platter.position.y = -0.1;
             scene.add(platter);
 
-            // Vinyl Record Mesh Group
             vinylRecord = new THREE.Group();
-            
-            // Vinyl Black Disc
             const vinylGeo = new THREE.CylinderGeometry(2.0, 2.0, 0.05, 64);
             const vinylMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.9, roughness: 0.3 });
             const vinylMesh = new THREE.Mesh(vinylGeo, vinylMat);
             vinylRecord.add(vinylMesh);
 
-            // Center Label (Violet)
             const labelGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.06, 32);
             const labelMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.5 });
             const labelMesh = new THREE.Mesh(labelGeo, labelMat);
@@ -754,7 +693,6 @@
 
             scene.add(vinylRecord);
 
-            // Animation Loop
             function animate() {
                 requestAnimationFrame(animate);
                 if (isVinylSpinning && vinylRecord) {
@@ -773,11 +711,12 @@
 
         window.addEventListener('DOMContentLoaded', init3D);
 
-        // --- AUDIO PLAYER STATE & LOGIC ---
-        const audioElement = document.getElementById('audio-element');
+        // --- PLAYER STATE & YOUTUBE INTEGRATION ---
         let currentPlaylistQueue = [];
         let currentIndex = 0;
         let currentPlayingSong = null;
+        let isPlaying = false;
+        let showVideo = false;
 
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
@@ -860,20 +799,23 @@
             if (index < 0 || index >= currentPlaylistQueue.length) return;
             currentIndex = index;
             currentPlayingSong = currentPlaylistQueue[currentIndex];
-
-            audioElement.src = currentPlayingSong.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
-            audioElement.play();
+            isPlaying = true;
             isVinylSpinning = true;
+
+            const ytId = currentPlayingSong.youtubeId || 'fJ9rUzIMcZQ';
+            const iframe = document.getElementById('youtube-iframe');
+            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&enablejsapi=1`;
 
             document.getElementById('play-pause-btn').innerText = '⏸';
             document.getElementById('player-song-title').innerText = currentPlayingSong.title;
             document.getElementById('player-song-artist').innerText = currentPlayingSong.artist;
             document.getElementById('current-playing-title').innerText = currentPlayingSong.title;
             document.getElementById('current-playing-artist').innerText = currentPlayingSong.artist;
-            document.getElementById('deck-status').innerText = 'PLAYING';
+            document.getElementById('deck-status').innerText = 'PLAYING (LIVE)';
             document.getElementById('deck-status').style.background = 'rgba(16, 185, 129, 0.2)';
             document.getElementById('deck-status').style.color = 'var(--success)';
-            showToast(`Now Playing: ${currentPlayingSong.title} by ${currentPlayingSong.artist}`);
+            
+            showToast(`Now Playing Real Track: ${currentPlayingSong.title} by ${currentPlayingSong.artist}`);
         }
 
         function togglePlayPause() {
@@ -881,18 +823,18 @@
                 playSongObject(0);
                 return;
             }
-            if (audioElement.paused) {
-                audioElement.play();
-                isVinylSpinning = true;
-                document.getElementById('play-pause-btn').innerText = '⏸';
-                document.getElementById('deck-status').innerText = 'PLAYING';
-                document.getElementById('deck-status').style.color = 'var(--success)';
-            } else {
-                audioElement.pause();
-                isVinylSpinning = false;
-                document.getElementById('play-pause-btn').innerText = '▶';
-                document.getElementById('deck-status').innerText = 'PAUSED';
-                document.getElementById('deck-status').style.color = 'var(--text-muted)';
+            isPlaying = !isPlaying;
+            isVinylSpinning = isPlaying;
+            document.getElementById('play-pause-btn').innerText = isPlaying ? '⏸' : '▶';
+            document.getElementById('deck-status').innerText = isPlaying ? 'PLAYING (LIVE)' : 'PAUSED';
+            document.getElementById('deck-status').style.color = isPlaying ? 'var(--success)' : 'var(--text-muted)';
+            
+            // Toggle iframe reload or reload state if needed
+            const iframe = document.getElementById('youtube-iframe');
+            if (!isPlaying) {
+                iframe.src = "";
+            } else if (currentPlayingSong) {
+                iframe.src = `https://www.youtube.com/embed/${currentPlayingSong.youtubeId || 'fJ9rUzIMcZQ'}?autoplay=1&enablejsapi=1`;
             }
         }
 
@@ -908,27 +850,12 @@
             playSongObject(currentIndex);
         }
 
-        audioElement.addEventListener('timeupdate', () => {
-            if (!isNaN(audioElement.duration)) {
-                const progress = (audioElement.currentTime / audioElement.duration) * 100;
-                document.getElementById('seek-slider').value = progress;
-                document.getElementById('current-time').innerText = formatDuration(Math.floor(audioElement.currentTime));
-                document.getElementById('total-duration').innerText = formatDuration(Math.floor(audioElement.duration));
-            }
-        });
-
-        audioElement.addEventListener('ended', () => {
-            playNext();
-        });
-
-        function seekAudio(val) {
-            if (!isNaN(audioElement.duration)) {
-                audioElement.currentTime = (val / 100) * audioElement.duration;
-            }
-        }
-
-        function setVolume(val) {
-            audioElement.volume = val / 100;
+        function toggleVideoView() {
+            showVideo = !showVideo;
+            const container = document.getElementById('youtube-player-container');
+            const btn = document.getElementById('toggle-video-btn');
+            container.style.display = showVideo ? 'block' : 'none';
+            btn.innerText = showVideo ? 'Hide Video View' : 'Show Video View';
         }
 
         async function handleSongSubmit(e) {
@@ -938,7 +865,7 @@
                 artist: document.getElementById('song-artist').value,
                 album: document.getElementById('song-album').value,
                 durationSeconds: parseInt(document.getElementById('song-duration').value),
-                audioUrl: document.getElementById('song-audio-url').value
+                youtubeId: document.getElementById('song-youtube-id').value
             };
             await fetch('/api/songs', {
                 method: 'POST',
@@ -947,7 +874,7 @@
             });
             document.getElementById('add-song-form').reset();
             loadSongs();
-            showToast('Track successfully added to library!');
+            showToast('Real track successfully added to library!');
         }
 
         async function deleteSong(id) {
