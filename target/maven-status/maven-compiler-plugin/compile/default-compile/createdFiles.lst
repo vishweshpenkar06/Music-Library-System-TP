@@ -1,0 +1,7 @@
+com/musiclibrary/repository/PlaylistRepository.class
+com/musiclibrary/service/LibraryService.class
+com/musiclibrary/controller/LibraryController.class
+com/musiclibrary/model/Song.class
+com/musiclibrary/repository/SongRepository.class
+com/musiclibrary/model/Playlist.class
+com/musiclibrary/MusicLibraryApplication.class

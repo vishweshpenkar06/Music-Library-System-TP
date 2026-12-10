@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Library System</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            color: var(--text);
+            background-color: rgba(99, 102, 241, 0.15);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input, select {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.danger {
+            background-color: var(--danger);
+        }
+        button.danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-bar {
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media(max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .clickable {
+            cursor: pointer;
+            color: var(--primary);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎵 Music Library System</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('songs')">Songs & Search</button>
+            <button class="tab-btn" onclick="switchTab('artists-albums')">Artists & Albums</button>
+            <button class="tab-btn" onclick="switchTab('playlists')">Playlists</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- SONGS TAB -->
+        <div id="songs-tab" class="tab-content active">
+            <div class="card">
+                <h2>Add New Song</h2>
+                <form id="add-song-form" onsubmit="handleSongSubmit(event)">
+                    <div class="form-grid">
+                        <input type="text" id="song-title" placeholder="Song Title" required>
+                        <input type="text" id="song-artist" placeholder="Artist" required>
+                        <input type="text" id="song-album" placeholder="Album" required>
+                        <input type="number" id="song-duration" placeholder="Duration (seconds)" min="1" required>
+                    </div>
+                    <button type="submit">Add Song to Library</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="flex-row search-bar">
+                    <input type="text" id="search-input" placeholder="Live search by title or artist..." oninput="handleSearch()">
+                </div>
+                <h2>Library Songs</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Artist</th>
+                            <th>Album</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="songs-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ARTISTS & ALBUMS TAB -->
+        <div id="artists-albums-tab" class="tab-content">
+            <div class="grid-2">
+                <!-- Artists Section -->
+                <div class="card">
+                    <h2>Artists</h2>
+                    <div class="form-grid" style="margin-bottom: 1rem;">
+                        <input type="text" id="rename-old-artist" placeholder="Old Artist Name" readonly>
+                        <input type="text" id="rename-new-artist" placeholder="New Artist Name">
+                    </div>
+                    <button onclick="handleRenameArtist()" style="margin-bottom: 1rem;">Rename Artist Across All Songs</button>
+                    <table>
+                        <thead>
+                            <tr><th>Artist Name</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="artists-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Albums Section -->
+                <div class="card">
+                    <h2>Albums</h2>
+                    <div class="form-grid" style="margin-bottom: 1rem;">
+                        <input type="text" id="rename-old-album" placeholder="Old Album Name" readonly>
+                        <input type="text" id="rename-new-album" placeholder="New Album Name">
+                    </div>
+                    <button onclick="handleRenameAlbum()" style="margin-bottom: 1rem;">Rename Album Across All Songs</button>
+                    <table>
+                        <thead>
+                            <tr><th>Album Name</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="albums-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" id="filtered-songs-card" style="display:none;">
+                <div class="flex-row" style="justify-content: space-between; margin-bottom: 1rem;">
+                    <h2 id="filtered-title">Filtered Songs</h2>
+                    <button onclick="document.getElementById('filtered-songs-card').style.display='none'">Close</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Title</th><th>Artist</th><th>Album</th><th>Duration</th></tr>
+                    </thead>
+                    <tbody id="filtered-songs-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PLAYLISTS TAB -->
+        <div id="playlists-tab" class="tab-content">
+            <div class="card">
+                <h2>Create Playlist</h2>
+                <div class="flex-row">
+                    <input type="text" id="playlist-name-input" placeholder="Playlist Name">
+                    <button onclick="handleCreatePlaylist()">Create Playlist</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h2>All Playlists</h2>
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="playlists-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" id="playlist-detail-card" style="display:none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 id="current-playlist-name">Playlist Details</h2>
+                        <span class="badge" id="playlist-duration-badge">00:00</span>
+                    </div>
+
+                    <div style="margin-bottom: 1rem;" class="flex-row">
+                        <select id="add-song-select"></select>
+                        <button onclick="handleAddSongToPlaylist()">Add Song</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr><th>Title</th><th>Artist</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="playlist-songs-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentSelectedPlaylistId = null;
+        let allLibrarySongs = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabId === 'songs') loadSongs();
+            if (tabId === 'artists-albums') { loadArtists(); loadAlbums(); }
+            if (tabId === 'playlists') loadPlaylists();
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // --- SONGS & SEARCH ---
+        async function loadSongs(searchQuery = '') {
+            let url = '/api/songs';
+            if (searchQuery) url += `?search=${encodeURIComponent(searchQuery)}`;
+            const res = await fetch(url);
+            allLibrarySongs = await res.json();
+            
+            const tbody = document.getElementById('songs-table-body');
+            tbody.innerHTML = allLibrarySongs.map(s => `
+                <tr>
+                    <td>${s.title}</td>
+                    <td>${s.artist}</td>
+                    <td>${s.album}</td>
+                    <td>${formatDuration(s.durationSeconds)}</td>
+                    <td><button class="danger" onclick="deleteSong(${s.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value;
+            loadSongs(query);
+        }
+
+        async function handleSongSubmit(e) {
+            e.preventDefault();
+            const song = {
+                title: document.getElementById('song-title').value,
+                artist: document.getElementById('song-artist').value,
+                album: document.getElementById('song-album').value,
+                durationSeconds: parseInt(document.getElementById('song-duration').value)
+            };
+            await fetch('/api/songs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(song)
+            });
+            document.getElementById('add-song-form').reset();
+            loadSongs();
+        }
+
+        async function deleteSong(id) {
+            if (confirm('Delete this song from library?')) {
+                await fetch(`/api/songs/${id}`, { method: 'DELETE' });
+                loadSongs();
+                if (currentSelectedPlaylistId) selectPlaylist(currentSelectedPlaylistId);
+            }
+        }
+
+        // --- ARTISTS & ALBUMS ---
+        async function loadArtists() {
+            const res = await fetch('/api/artists');
+            const artists = await res.json();
+            const tbody = document.getElementById('artists-table-body');
+            tbody.innerHTML = artists.map(a => `
+                <tr>
+                    <td class="clickable" onclick="filterByArtist('${a}')">${a}</td>
+                    <td><button onclick="prepareRenameArtist('${a}')">Rename</button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadAlbums() {
+            const res = await fetch('/api/albums');
+            const albums = await res.json();
+            const tbody = document.getElementById('albums-table-body');
+            tbody.innerHTML = albums.map(al => `
+                <tr>
+                    <td class="clickable" onclick="filterByAlbum('${al}')">${al}</td>
+                    <td><button onclick="prepareRenameAlbum('${al}')">Rename</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function prepareRenameArtist(artist) {
+            document.getElementById('rename-old-artist').value = artist;
+            document.getElementById('rename-new-artist').value = artist;
+        }
+
+        async function handleRenameArtist() {
+            const oldName = document.getElementById('rename-old-artist').value;
+            const newName = document.getElementById('rename-new-artist').value;
+            if (!oldName || !newName) return;
+            await fetch('/api/artists/rename', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ oldName, newName })
+            });
+            loadArtists();
+            loadSongs();
+        }
+
+        function prepareRenameAlbum(album) {
+            document.getElementById('rename-old-album').value = album;
+            document.getElementById('rename-new-album').value = album;
+        }
+
+        async function handleRenameAlbum() {
+            const oldName = document.getElementById('rename-old-album').value;
+            const newName = document.getElementById('rename-new-album').value;
+            if (!oldName || !newName) return;
+            await fetch('/api/albums/rename', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ oldName, newAlbum: newName })
+            });
+            loadAlbums();
+            loadSongs();
+        }
+
+        async function filterByArtist(artist) {
+            const res = await fetch(`/api/artists/${encodeURIComponent(artist)}/songs`);
+            const songs = await res.json();
+            showFilteredSongs(`Songs by Artist: ${artist}`, songs);
+        }
+
+        async function filterByAlbum(album) {
+            const res = await fetch(`/api/albums/${encodeURIComponent(album)}/songs`);
+            const songs = await res.json();
+            showFilteredSongs(`Songs in Album: ${album}`, songs);
+        }
+
+        function showFilteredSongs(title, songs) {
+            document.getElementById('filtered-songs-card').style.display = 'block';
+            document.getElementById('filtered-title').innerText = title;
+            const tbody = document.getElementById('filtered-songs-table-body');
+            tbody.innerHTML = songs.map(s => `
+                <tr>
+                    <td>${s.title}</td>
+                    <td>${s.artist}</td>
+                    <td>${s.album}</td>
+                    <td>${formatDuration(s.durationSeconds)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- PLAYLISTS ---
+        async function loadPlaylists() {
+            const res = await fetch('/api/playlists');
+            const playlists = await res.json();
+            const tbody = document.getElementById('playlists-table-body');
+            tbody.innerHTML = playlists.map(p => `
+                <tr>
+                    <td class="clickable" onclick="selectPlaylist(${p.id})">${p.name}</td>
+                    <td><button class="danger" onclick="deletePlaylist(${p.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function handleCreatePlaylist() {
+            const name = document.getElementById('playlist-name-input').value;
+            if (!name) return;
+            await fetch('/api/playlists', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            document.getElementById('playlist-name-input').value = '';
+            loadPlaylists();
+        }
+
+        async function deletePlaylist(id) {
+            if (confirm('Delete this playlist?')) {
+                await fetch(`/api/playlists/${id}`, { method: 'DELETE' });
+                loadPlaylists();
+                if (currentSelectedPlaylistId === id) {
+                    document.getElementById('playlist-detail-card').style.display = 'none';
+                    currentSelectedPlaylistId = null;
+                }
+            }
+        }
+
+        async function selectPlaylist(id) {
+            currentSelectedPlaylistId = id;
+            const res = await fetch(`/api/playlists/${id}`);
+            const playlist = await res.json();
+            
+            document.getElementById('playlist-detail-card').style.display = 'block';
+            document.getElementById('current-playlist-name').innerText = playlist.name;
+            document.getElementById('playlist-duration-badge').innerText = `Duration: ${formatDuration(playlist.totalDurationSeconds)}`;
+
+            const tbody = document.getElementById('playlist-songs-table-body');
+            tbody.innerHTML = playlist.songs.map(s => `
+                <tr>
+                    <td>${s.title}</td>
+                    <td>${s.artist}</td>
+                    <td><button class="danger" onclick="removeSongFromPlaylist(${id}, ${s.id})">Remove</button></td>
+                </tr>
+            `).join('');
+
+            // Populate add song dropdown
+            const songsRes = await fetch('/api/songs');
+            const allSongs = await songsRes.json();
+            const select = document.getElementById('add-song-select');
+            select.innerHTML = allSongs.map(s => `<option value="${s.id}">${s.title} - ${s.artist}</option>`).join('');
+        }
+
+        async function handleAddSongToPlaylist() {
+            const songId = document.getElementById('add-song-select').value;
+            if (!currentSelectedPlaylistId || !songId) return;
+            await fetch(`/api/playlists/${currentSelectedPlaylistId}/songs/${songId}`, { method: 'POST' });
+            selectPlaylist(currentSelectedPlaylistId);
+        }
+
+        async function removeSongFromPlaylist(playlistId, songId) {
+            await fetch(`/api/playlists/${playlistId}/songs/${songId}`, { method: 'DELETE' });
+            selectPlaylist(playlistId);
+        }
+
+        // Initial load
+        loadSongs();
+    </script>
+</body>
+</html>

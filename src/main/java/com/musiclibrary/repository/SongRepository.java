@@ -1,0 +1,71 @@
+package com.musiclibrary.repository;
+
+import com.musiclibrary.model.Song;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public class SongRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public SongRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public List<Song> findAll() {
+        return jdbcTemplate.query("SELECT * FROM songs", new BeanPropertyRowMapper<>(Song.class));
+    }
+
+    public List<Song> searchByTitleOrArtist(String query) {
+        String pattern = "%" + query.toLowerCase() + "%";
+        return jdbcTemplate.query(
+            "SELECT * FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ?",
+            new BeanPropertyRowMapper<>(Song.class), pattern, pattern
+        );
+    }
+
+    public List<String> findDistinctArtists() {
+        return jdbcTemplate.queryForList("SELECT DISTINCT artist FROM songs ORDER BY artist", String.class);
+    }
+
+    public List<String> findDistinctAlbums() {
+        return jdbcTemplate.queryForList("SELECT DISTINCT album FROM songs ORDER BY album", String.class);
+    }
+
+    public List<Song> findByArtist(String artist) {
+        return jdbcTemplate.query(
+            "SELECT * FROM songs WHERE artist = ?",
+            new BeanPropertyRowMapper<>(Song.class), artist
+        );
+    }
+
+    public List<Song> findByAlbum(String album) {
+        return jdbcTemplate.query(
+            "SELECT * FROM songs WHERE album = ?",
+            new BeanPropertyRowMapper<>(Song.class), album
+        );
+    }
+
+    public void renameArtist(String oldArtist, String newArtist) {
+        jdbcTemplate.update("UPDATE songs SET artist = ? WHERE artist = ?", newArtist, oldArtist);
+    }
+
+    public void renameAlbum(String oldAlbum, String newAlbum) {
+        jdbcTemplate.update("UPDATE songs SET album = ? WHERE album = ?", newAlbum, oldAlbum);
+    }
+
+    public void save(Song song) {
+        jdbcTemplate.update(
+            "INSERT INTO songs (title, artist, album, duration_seconds) VALUES (?, ?, ?, ?)",
+            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds()
+        );
+    }
+
+    public void deleteById(int id) {
+        jdbcTemplate.update("DELETE FROM songs WHERE id = ?", id);
+    }
+}
