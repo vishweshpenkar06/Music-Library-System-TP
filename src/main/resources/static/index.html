@@ -3,147 +3,203 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Library System</title>
+    <title>Aura Music Library System</title>
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --danger: #ef4444;
-            --danger-hover: #dc2626;
-            --success: #22c55e;
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --primary-hover: #7c3aed;
+            --bg-base: #090d16;
+            --bg-surface: #131b2e;
+            --bg-surface-hover: #1e293b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #1f293d;
+            --danger: #f43f5e;
+            --danger-hover: #e11d48;
+            --success: #10b981;
+            --glow: rgba(139, 92, 246, 0.15);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
+            background-color: var(--bg-base);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
 
         header {
-            background-color: var(--card-bg);
+            background: rgba(19, 27, 46, 0.85);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
-            padding: 1.5rem 2rem;
+            padding: 1.25rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        header h1 {
-            font-size: 1.5rem;
-            color: var(--primary);
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
+            letter-spacing: -0.025em;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-ribbon {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat-item b {
+            color: var(--text-main);
         }
 
         .tabs {
             display: flex;
-            gap: 1rem;
+            gap: 0.5rem;
+            background: rgba(9, 13, 22, 0.6);
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
         }
 
         .tab-btn {
             background: transparent;
             border: none;
             color: var(--text-muted);
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
-            padding: 0.5rem 1rem;
+            padding: 0.6rem 1.25rem;
             border-radius: 0.375rem;
-            transition: all 0.2s;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .tab-btn.active, .tab-btn:hover {
-            color: var(--text);
-            background-color: rgba(99, 102, 241, 0.15);
+            color: var(--text-main);
+            background-color: var(--primary);
+            box-shadow: 0 0 20px var(--glow);
         }
 
         main {
             flex: 1;
-            max-width: 1200px;
+            max-width: 1300px;
             width: 100%;
-            margin: 2rem auto;
-            padding: 0 1rem;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
         }
 
         .tab-content {
             display: none;
+            animation: fadeIn 0.3s ease-out forwards;
         }
 
         .tab-content.active {
             display: block;
         }
 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .card {
-            background-color: var(--card-bg);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            border-radius: 1rem;
+            padding: 1.75rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
         }
 
         .card h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
-            color: var(--text);
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 1rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
 
         input, select {
-            background-color: var(--bg);
+            background-color: var(--bg-base);
             border: 1px solid var(--border);
-            color: var(--text);
-            padding: 0.75rem;
-            border-radius: 0.375rem;
+            color: var(--text-main);
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
             font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
             width: 100%;
         }
 
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--glow);
         }
 
         button {
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.375rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.5rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 10px var(--glow);
         }
 
         button:hover {
             background-color: var(--primary-hover);
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
         }
 
         button.danger {
-            background-color: var(--danger);
+            background-color: rgba(244, 63, 94, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            box-shadow: none;
         }
+
         button.danger:hover {
-            background-color: var(--danger-hover);
+            background-color: var(--danger);
+            color: white;
         }
 
         table {
@@ -153,7 +209,7 @@
         }
 
         th, td {
-            padding: 0.875rem 1rem;
+            padding: 1rem;
             text-align: left;
             border-bottom: 1px solid var(--border);
         }
@@ -161,31 +217,26 @@
         th {
             color: var(--text-muted);
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr {
+            transition: background-color 0.15s;
         }
 
         tr:hover {
-            background-color: rgba(255, 255, 255, 0.02);
-        }
-
-        .flex-row {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .search-bar {
-            margin-bottom: 1.5rem;
+            background-color: var(--bg-surface-hover);
         }
 
         .grid-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+            gap: 1.75rem;
         }
 
-        @media(max-width: 768px) {
+        @media(max-width: 900px) {
             .grid-2 {
                 grid-template-columns: 1fr;
             }
@@ -196,28 +247,87 @@
         }
 
         .badge {
-            display: inline-block;
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.25rem;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 0.65rem;
+            border-radius: 9999px;
             font-size: 0.75rem;
-            background: rgba(99, 102, 241, 0.2);
-            color: var(--primary);
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--primary-light);
             font-weight: 600;
         }
 
         .clickable {
             cursor: pointer;
-            color: var(--primary);
+            color: var(--primary-light);
+            font-weight: 500;
+            transition: color 0.15s;
+        }
+
+        .clickable:hover {
+            color: var(--text-main);
             text-decoration: underline;
         }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container input {
+            padding-left: 2.75rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+        }
+
+        #toast.success { border-left: 4px solid var(--success); }
+        #toast.error { border-left: 4px solid var(--danger); }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>🎵 Music Library System</h1>
+        <div class="logo">
+            🎧 <span>Aura Music Library</span>
+        </div>
+        <div class="stats-ribbon" id="stats-ribbon">
+            <div class="stat-item">Songs: <b id="stat-songs">0</b></div>
+            <div class="stat-item">Artists: <b id="stat-artists">0</b></div>
+            <div class="stat-item">Albums: <b id="stat-albums">0</b></div>
+            <div class="stat-item">Playlists: <b id="stat-playlists">0</b></div>
+        </div>
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('songs')">Songs & Search</button>
+            <button class="tab-btn active" onclick="switchTab('songs')">Library</button>
             <button class="tab-btn" onclick="switchTab('artists-albums')">Artists & Albums</button>
             <button class="tab-btn" onclick="switchTab('playlists')">Playlists</button>
         </div>
@@ -227,23 +337,24 @@
         <!-- SONGS TAB -->
         <div id="songs-tab" class="tab-content active">
             <div class="card">
-                <h2>Add New Song</h2>
+                <h2>✨ Add New Track</h2>
                 <form id="add-song-form" onsubmit="handleSongSubmit(event)">
                     <div class="form-grid">
                         <input type="text" id="song-title" placeholder="Song Title" required>
-                        <input type="text" id="song-artist" placeholder="Artist" required>
-                        <input type="text" id="song-album" placeholder="Album" required>
+                        <input type="text" id="song-artist" placeholder="Artist Name" required>
+                        <input type="text" id="song-album" placeholder="Album Name" required>
                         <input type="number" id="song-duration" placeholder="Duration (seconds)" min="1" required>
                     </div>
-                    <button type="submit">Add Song to Library</button>
+                    <button type="submit">Add to Library</button>
                 </form>
             </div>
 
             <div class="card">
-                <div class="flex-row search-bar">
-                    <input type="text" id="search-input" placeholder="Live search by title or artist..." oninput="handleSearch()">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search tracks by title or artist..." oninput="handleSearch()">
                 </div>
-                <h2>Library Songs</h2>
+                <h2>Music Catalog</h2>
                 <table>
                     <thead>
                         <tr>
@@ -266,15 +377,15 @@
             <div class="grid-2">
                 <!-- Artists Section -->
                 <div class="card">
-                    <h2>Artists</h2>
+                    <h2>🎤 Artists Directory</h2>
                     <div class="form-grid" style="margin-bottom: 1rem;">
-                        <input type="text" id="rename-old-artist" placeholder="Old Artist Name" readonly>
-                        <input type="text" id="rename-new-artist" placeholder="New Artist Name">
+                        <input type="text" id="rename-old-artist" placeholder="Select artist to rename..." readonly style="opacity: 0.7;">
+                        <input type="text" id="rename-new-artist" placeholder="New artist name">
                     </div>
-                    <button onclick="handleRenameArtist()" style="margin-bottom: 1rem;">Rename Artist Across All Songs</button>
+                    <button onclick="handleRenameArtist()" style="margin-bottom: 1.25rem;">Rename Across All Songs</button>
                     <table>
                         <thead>
-                            <tr><th>Artist Name</th><th>Action</th></tr>
+                            <tr><th>Artist</th><th>Action</th></tr>
                         </thead>
                         <tbody id="artists-table-body"></tbody>
                     </table>
@@ -282,15 +393,15 @@
 
                 <!-- Albums Section -->
                 <div class="card">
-                    <h2>Albums</h2>
+                    <h2>💿 Albums Collection</h2>
                     <div class="form-grid" style="margin-bottom: 1rem;">
-                        <input type="text" id="rename-old-album" placeholder="Old Album Name" readonly>
-                        <input type="text" id="rename-new-album" placeholder="New Album Name">
+                        <input type="text" id="rename-old-album" placeholder="Select album to rename..." readonly style="opacity: 0.7;">
+                        <input type="text" id="rename-new-album" placeholder="New album name">
                     </div>
-                    <button onclick="handleRenameAlbum()" style="margin-bottom: 1rem;">Rename Album Across All Songs</button>
+                    <button onclick="handleRenameAlbum()" style="margin-bottom: 1.25rem;">Rename Across All Songs</button>
                     <table>
                         <thead>
-                            <tr><th>Album Name</th><th>Action</th></tr>
+                            <tr><th>Album</th><th>Action</th></tr>
                         </thead>
                         <tbody id="albums-table-body"></tbody>
                     </table>
@@ -298,9 +409,9 @@
             </div>
 
             <div class="card" id="filtered-songs-card" style="display:none;">
-                <div class="flex-row" style="justify-content: space-between; margin-bottom: 1rem;">
-                    <h2 id="filtered-title">Filtered Songs</h2>
-                    <button onclick="document.getElementById('filtered-songs-card').style.display='none'">Close</button>
+                <div class="flex-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 id="filtered-title" style="margin-bottom: 0;">Filtered Songs</h2>
+                    <button onclick="document.getElementById('filtered-songs-card').style.display='none'" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Close</button>
                 </div>
                 <table>
                     <thead>
@@ -314,33 +425,33 @@
         <!-- PLAYLISTS TAB -->
         <div id="playlists-tab" class="tab-content">
             <div class="card">
-                <h2>Create Playlist</h2>
-                <div class="flex-row">
-                    <input type="text" id="playlist-name-input" placeholder="Playlist Name">
+                <h2>📑 Create Custom Playlist</h2>
+                <div class="form-grid" style="grid-template-columns: 1fr auto; margin-bottom: 0;">
+                    <input type="text" id="playlist-name-input" placeholder="Playlist Name (e.g., Chill Vibes)">
                     <button onclick="handleCreatePlaylist()">Create Playlist</button>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="card">
-                    <h2>All Playlists</h2>
+                    <h2>Your Playlists</h2>
                     <table>
                         <thead>
-                            <tr><th>Name</th><th>Action</th></tr>
+                            <tr><th>Playlist Name</th><th>Action</th></tr>
                         </thead>
                         <tbody id="playlists-table-body"></tbody>
                     </table>
                 </div>
 
                 <div class="card" id="playlist-detail-card" style="display:none;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h2 id="current-playlist-name">Playlist Details</h2>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                        <h2 id="current-playlist-name" style="margin-bottom: 0;">Playlist Details</h2>
                         <span class="badge" id="playlist-duration-badge">00:00</span>
                     </div>
 
-                    <div style="margin-bottom: 1rem;" class="flex-row">
+                    <div style="margin-bottom: 1.25rem;" class="form-grid">
                         <select id="add-song-select"></select>
-                        <button onclick="handleAddSongToPlaylist()">Add Song</button>
+                        <button onclick="handleAddSongToPlaylist()">Add to Playlist</button>
                     </div>
 
                     <table>
@@ -354,9 +465,40 @@
         </div>
     </main>
 
+    <div id="toast"></div>
+
     <script>
         let currentSelectedPlaylistId = null;
         let allLibrarySongs = [];
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = `show ${type}`;
+            toast.innerHTML = `${type === 'success' ? '✅' : '⚠️'} ${message}`;
+            setTimeout(() => {
+                toast.className = '';
+            }, 3000);
+        }
+
+        async function updateStats() {
+            try {
+                const [songsRes, artistsRes, albumsRes, playlistsRes] = await Promise.all([
+                    fetch('/api/songs'),
+                    fetch('/api/artists'),
+                    fetch('/api/albums'),
+                    fetch('/api/playlists')
+                ]);
+                const songs = await songsRes.json();
+                const artists = await artistsRes.json();
+                const albums = await albumsRes.json();
+                const playlists = await playlistsRes.json();
+
+                document.getElementById('stat-songs').innerText = songs.length;
+                document.getElementById('stat-artists').innerText = artists.length;
+                document.getElementById('stat-albums').innerText = albums.length;
+                document.getElementById('stat-playlists').innerText = playlists.length;
+            } catch(e) {}
+        }
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -367,6 +509,7 @@
             if (tabId === 'songs') loadSongs();
             if (tabId === 'artists-albums') { loadArtists(); loadAlbums(); }
             if (tabId === 'playlists') loadPlaylists();
+            updateStats();
         }
 
         function formatDuration(seconds) {
@@ -383,15 +526,21 @@
             allLibrarySongs = await res.json();
             
             const tbody = document.getElementById('songs-table-body');
+            if (allLibrarySongs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found.</td></tr>`;
+                return;
+            }
+
             tbody.innerHTML = allLibrarySongs.map(s => `
                 <tr>
-                    <td>${s.title}</td>
-                    <td>${s.artist}</td>
-                    <td>${s.album}</td>
-                    <td>${formatDuration(s.durationSeconds)}</td>
+                    <td style="font-weight: 600; color: var(--text-main);">${s.title}</td>
+                    <td><span class="badge">${s.artist}</span></td>
+                    <td style="color: var(--text-muted);">${s.album}</td>
+                    <td style="font-variant-numeric: tabular-nums;">${formatDuration(s.durationSeconds)}</td>
                     <td><button class="danger" onclick="deleteSong(${s.id})">Delete</button></td>
                 </tr>
             `).join('');
+            updateStats();
         }
 
         function handleSearch() {
@@ -414,13 +563,15 @@
             });
             document.getElementById('add-song-form').reset();
             loadSongs();
+            showToast('Track successfully added to library!');
         }
 
         async function deleteSong(id) {
-            if (confirm('Delete this song from library?')) {
+            if (confirm('Delete this track from library?')) {
                 await fetch(`/api/songs/${id}`, { method: 'DELETE' });
                 loadSongs();
                 if (currentSelectedPlaylistId) selectPlaylist(currentSelectedPlaylistId);
+                showToast('Track deleted successfully.', 'error');
             }
         }
 
@@ -432,9 +583,10 @@
             tbody.innerHTML = artists.map(a => `
                 <tr>
                     <td class="clickable" onclick="filterByArtist('${a}')">${a}</td>
-                    <td><button onclick="prepareRenameArtist('${a}')">Rename</button></td>
+                    <td><button onclick="prepareRenameArtist('${a}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Rename</button></td>
                 </tr>
             `).join('');
+            updateStats();
         }
 
         async function loadAlbums() {
@@ -444,9 +596,10 @@
             tbody.innerHTML = albums.map(al => `
                 <tr>
                     <td class="clickable" onclick="filterByAlbum('${al}')">${al}</td>
-                    <td><button onclick="prepareRenameAlbum('${al}')">Rename</button></td>
+                    <td><button onclick="prepareRenameAlbum('${al}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Rename</button></td>
                 </tr>
             `).join('');
+            updateStats();
         }
 
         function prepareRenameArtist(artist) {
@@ -457,7 +610,10 @@
         async function handleRenameArtist() {
             const oldName = document.getElementById('rename-old-artist').value;
             const newName = document.getElementById('rename-new-artist').value;
-            if (!oldName || !newName) return;
+            if (!oldName || !newName) {
+                showToast('Please select an artist and enter a new name.', 'error');
+                return;
+            }
             await fetch('/api/artists/rename', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
@@ -465,6 +621,7 @@
             });
             loadArtists();
             loadSongs();
+            showToast(`Successfully renamed artist to "${newName}"!`);
         }
 
         function prepareRenameAlbum(album) {
@@ -475,7 +632,10 @@
         async function handleRenameAlbum() {
             const oldName = document.getElementById('rename-old-album').value;
             const newName = document.getElementById('rename-new-album').value;
-            if (!oldName || !newName) return;
+            if (!oldName || !newName) {
+                showToast('Please select an album and enter a new name.', 'error');
+                return;
+            }
             await fetch('/api/albums/rename', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
@@ -483,18 +643,19 @@
             });
             loadAlbums();
             loadSongs();
+            showToast(`Successfully renamed album to "${newName}"!`);
         }
 
         async function filterByArtist(artist) {
             const res = await fetch(`/api/artists/${encodeURIComponent(artist)}/songs`);
             const songs = await res.json();
-            showFilteredSongs(`Songs by Artist: ${artist}`, songs);
+            showFilteredSongs(`Artist: ${artist}`, songs);
         }
 
         async function filterByAlbum(album) {
             const res = await fetch(`/api/albums/${encodeURIComponent(album)}/songs`);
             const songs = await res.json();
-            showFilteredSongs(`Songs in Album: ${album}`, songs);
+            showFilteredSongs(`Album: ${album}`, songs);
         }
 
         function showFilteredSongs(title, songs) {
@@ -503,10 +664,10 @@
             const tbody = document.getElementById('filtered-songs-table-body');
             tbody.innerHTML = songs.map(s => `
                 <tr>
-                    <td>${s.title}</td>
-                    <td>${s.artist}</td>
-                    <td>${s.album}</td>
-                    <td>${formatDuration(s.durationSeconds)}</td>
+                    <td style="font-weight: 600;">${s.title}</td>
+                    <td><span class="badge">${s.artist}</span></td>
+                    <td style="color: var(--text-muted);">${s.album}</td>
+                    <td style="font-variant-numeric: tabular-nums;">${formatDuration(s.durationSeconds)}</td>
                 </tr>
             `).join('');
         }
@@ -516,17 +677,25 @@
             const res = await fetch('/api/playlists');
             const playlists = await res.json();
             const tbody = document.getElementById('playlists-table-body');
+            if (playlists.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-muted); padding: 2rem;">No playlists created yet.</td></tr>`;
+                return;
+            }
             tbody.innerHTML = playlists.map(p => `
                 <tr>
-                    <td class="clickable" onclick="selectPlaylist(${p.id})">${p.name}</td>
+                    <td class="clickable" onclick="selectPlaylist(${p.id})" style="font-weight: 600;">📁 ${p.name}</td>
                     <td><button class="danger" onclick="deletePlaylist(${p.id})">Delete</button></td>
                 </tr>
             `).join('');
+            updateStats();
         }
 
         async function handleCreatePlaylist() {
             const name = document.getElementById('playlist-name-input').value;
-            if (!name) return;
+            if (!name) {
+                showToast('Please enter a playlist name.', 'error');
+                return;
+            }
             await fetch('/api/playlists', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -534,6 +703,7 @@
             });
             document.getElementById('playlist-name-input').value = '';
             loadPlaylists();
+            showToast('Playlist created successfully!');
         }
 
         async function deletePlaylist(id) {
@@ -544,6 +714,7 @@
                     document.getElementById('playlist-detail-card').style.display = 'none';
                     currentSelectedPlaylistId = null;
                 }
+                showToast('Playlist deleted.', 'error');
             }
         }
 
@@ -553,23 +724,26 @@
             const playlist = await res.json();
             
             document.getElementById('playlist-detail-card').style.display = 'block';
-            document.getElementById('current-playlist-name').innerText = playlist.name;
-            document.getElementById('playlist-duration-badge').innerText = `Duration: ${formatDuration(playlist.totalDurationSeconds)}`;
+            document.getElementById('current-playlist-name').innerText = `📁 ${playlist.name}`;
+            document.getElementById('playlist-duration-badge').innerText = `Total Duration: ${formatDuration(playlist.totalDurationSeconds)}`;
 
             const tbody = document.getElementById('playlist-songs-table-body');
-            tbody.innerHTML = playlist.songs.map(s => `
-                <tr>
-                    <td>${s.title}</td>
-                    <td>${s.artist}</td>
-                    <td><button class="danger" onclick="removeSongFromPlaylist(${id}, ${s.id})">Remove</button></td>
-                </tr>
-            `).join('');
+            if (playlist.songs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">This playlist is empty. Add tracks below!</td></tr>`;
+            } else {
+                tbody.innerHTML = playlist.songs.map(s => `
+                    <tr>
+                        <td style="font-weight: 600;">${s.title}</td>
+                        <td><span class="badge">${s.artist}</span></td>
+                        <td><button class="danger" onclick="removeSongFromPlaylist(${id}, ${s.id})">Remove</button></td>
+                    </tr>
+                `).join('');
+            }
 
-            // Populate add song dropdown
             const songsRes = await fetch('/api/songs');
             const allSongs = await songsRes.json();
             const select = document.getElementById('add-song-select');
-            select.innerHTML = allSongs.map(s => `<option value="${s.id}">${s.title} - ${s.artist}</option>`).join('');
+            select.innerHTML = allSongs.map(s => `<option value="${s.id}">${s.title} — ${s.artist}</option>`).join('');
         }
 
         async function handleAddSongToPlaylist() {
@@ -577,15 +751,18 @@
             if (!currentSelectedPlaylistId || !songId) return;
             await fetch(`/api/playlists/${currentSelectedPlaylistId}/songs/${songId}`, { method: 'POST' });
             selectPlaylist(currentSelectedPlaylistId);
+            showToast('Track added to playlist!');
         }
 
         async function removeSongFromPlaylist(playlistId, songId) {
             await fetch(`/api/playlists/${playlistId}/songs/${songId}`, { method: 'DELETE' });
             selectPlaylist(playlistId);
+            showToast('Track removed from playlist.', 'error');
         }
 
         // Initial load
         loadSongs();
+        updateStats();
     </script>
 </body>
 </html>
