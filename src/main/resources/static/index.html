@@ -3,22 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aura Music Library System</title>
+    <title>Aura 3D Music Experience</title>
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
             --primary: #8b5cf6;
             --primary-light: #a78bfa;
             --primary-hover: #7c3aed;
-            --bg-base: #090d16;
-            --bg-surface: #131b2e;
+            --bg-base: #060913;
+            --bg-surface: #0f172a;
             --bg-surface-hover: #1e293b;
             --text-main: #f3f4f6;
             --text-muted: #9ca3af;
             --border: #1f293d;
             --danger: #f43f5e;
-            --danger-hover: #e11d48;
             --success: #10b981;
-            --glow: rgba(139, 92, 246, 0.15);
+            --glow: rgba(139, 92, 246, 0.25);
         }
 
         * {
@@ -35,13 +36,14 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            padding-bottom: 110px; /* Space for sticky player */
         }
 
         header {
-            background: rgba(19, 27, 46, 0.85);
-            backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
-            padding: 1.25rem 2rem;
+            padding: 1.25rem 2.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -51,13 +53,12 @@
         }
 
         .logo {
-            font-size: 1.35rem;
+            font-size: 1.4rem;
             font-weight: 800;
-            color: var(--text-main);
+            letter-spacing: -0.025em;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            letter-spacing: -0.025em;
         }
 
         .logo span {
@@ -68,7 +69,7 @@
 
         .stats-ribbon {
             display: flex;
-            gap: 1.5rem;
+            gap: 2rem;
             font-size: 0.85rem;
             color: var(--text-muted);
         }
@@ -80,7 +81,7 @@
         .tabs {
             display: flex;
             gap: 0.5rem;
-            background: rgba(9, 13, 22, 0.6);
+            background: rgba(6, 9, 19, 0.6);
             padding: 0.35rem;
             border-radius: 0.5rem;
             border: 1px solid var(--border);
@@ -95,20 +96,20 @@
             cursor: pointer;
             padding: 0.6rem 1.25rem;
             border-radius: 0.375rem;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.25s ease;
         }
 
         .tab-btn.active, .tab-btn:hover {
             color: var(--text-main);
             background-color: var(--primary);
-            box-shadow: 0 0 20px var(--glow);
+            box-shadow: 0 0 25px var(--glow);
         }
 
         main {
             flex: 1;
-            max-width: 1300px;
+            max-width: 1350px;
             width: 100%;
-            margin: 2.5rem auto;
+            margin: 2rem auto;
             padding: 0 1.5rem;
         }
 
@@ -122,8 +123,21 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-3d-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media(max-width: 1024px) {
+            .hero-3d-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .card {
@@ -132,7 +146,9 @@
             border-radius: 1rem;
             padding: 1.75rem;
             margin-bottom: 1.75rem;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
         }
 
         .card h2 {
@@ -145,9 +161,44 @@
             gap: 0.5rem;
         }
 
+        /* 3D Vinyl Turntable Card */
+        #turntable-container {
+            width: 100%;
+            height: 320px;
+            background: radial-gradient(circle, #1a233a 0%, #0a0f1d 100%);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #canvas-3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .turntable-overlay {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 1rem;
             margin-bottom: 1.25rem;
         }
@@ -178,12 +229,12 @@
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
-            box-shadow: 0 2px 10px var(--glow);
+            box-shadow: 0 4px 15px var(--glow);
         }
 
         button:hover {
             background-color: var(--primary-hover);
-            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.4);
         }
 
         button:active {
@@ -200,6 +251,14 @@
         button.danger:hover {
             background-color: var(--danger);
             color: white;
+        }
+
+        button.secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+        }
+        button.secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
         }
 
         table {
@@ -286,10 +345,138 @@
             color: var(--text-muted);
         }
 
+        /* Sticky Bottom Music Player */
+        #sticky-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 1rem 2.5rem;
+            display: grid;
+            grid-template-columns: 300px 1fr 200px;
+            align-items: center;
+            gap: 2rem;
+            z-index: 1000;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+        }
+
+        @media(max-width: 900px) {
+            #sticky-player {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .album-art-placeholder {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px var(--glow);
+        }
+
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .player-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.25rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: none;
+        }
+
+        .control-btn.play-pause {
+            background: var(--primary);
+            width: 48px;
+            height: 48px;
+            font-size: 1.4rem;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .control-btn.play-pause:hover {
+            background: var(--primary-hover);
+        }
+
+        .progress-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 600px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .seek-slider {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .seek-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .player-volume {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
         /* Toast notification */
         #toast {
             position: fixed;
-            bottom: 2rem;
+            bottom: 130px;
             right: 2rem;
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -302,7 +489,7 @@
             gap: 0.75rem;
             transform: translateY(150%);
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 1000;
+            z-index: 2000;
             font-weight: 500;
         }
 
@@ -318,7 +505,7 @@
 
     <header>
         <div class="logo">
-            🎧 <span>Aura Music Library</span>
+            🎧 <span>Aura 3D Music Experience</span>
         </div>
         <div class="stats-ribbon" id="stats-ribbon">
             <div class="stat-item">Songs: <b id="stat-songs">0</b></div>
@@ -336,20 +523,41 @@
     <main>
         <!-- SONGS TAB -->
         <div id="songs-tab" class="tab-content active">
-            <div class="card">
-                <h2>✨ Add New Track</h2>
-                <form id="add-song-form" onsubmit="handleSongSubmit(event)">
-                    <div class="form-grid">
-                        <input type="text" id="song-title" placeholder="Song Title" required>
-                        <input type="text" id="song-artist" placeholder="Artist Name" required>
-                        <input type="text" id="song-album" placeholder="Album Name" required>
-                        <input type="number" id="song-duration" placeholder="Duration (seconds)" min="1" required>
+            <div class="hero-3d-grid">
+                <!-- 3D Turntable Widget -->
+                <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                    <h2>💿 3D Turntable Deck</h2>
+                    <div id="turntable-container">
+                        <canvas id="canvas-3d"></canvas>
+                        <div class="turntable-overlay">
+                            <div>
+                                <div id="current-playing-title" style="font-weight: 700; font-size: 0.9rem;">Select a Track</div>
+                                <div id="current-playing-artist" style="font-size: 0.75rem; color: var(--text-muted);">Ready to play</div>
+                            </div>
+                            <span class="badge" id="deck-status">IDLE</span>
+                        </div>
                     </div>
-                    <button type="submit">Add to Library</button>
-                </form>
+                </div>
+
+                <!-- Add New Track Form -->
+                <div class="card" style="margin-bottom: 0;">
+                    <h2>✨ Add New Track & Stream URL</h2>
+                    <form id="add-song-form" onsubmit="handleSongSubmit(event)">
+                        <div class="form-grid">
+                            <input type="text" id="song-title" placeholder="Song Title" required>
+                            <input type="text" id="song-artist" placeholder="Artist Name" required>
+                            <input type="text" id="song-album" placeholder="Album Name" required>
+                            <input type="number" id="song-duration" placeholder="Duration (seconds)" min="1" required>
+                        </div>
+                        <div style="margin-bottom: 1.25rem;">
+                            <input type="url" id="song-audio-url" placeholder="Direct Audio Stream URL (optional .mp3)">
+                        </div>
+                        <button type="submit">Add Track to Library</button>
+                    </form>
+                </div>
             </div>
 
-            <div class="card">
+            <div class="card" style="margin-top: 2rem;">
                 <div class="search-container">
                     <span class="search-icon">🔍</span>
                     <input type="text" id="search-input" placeholder="Search tracks by title or artist..." oninput="handleSearch()">
@@ -358,6 +566,7 @@
                 <table>
                     <thead>
                         <tr>
+                            <th>Play</th>
                             <th>Title</th>
                             <th>Artist</th>
                             <th>Album</th>
@@ -409,13 +618,13 @@
             </div>
 
             <div class="card" id="filtered-songs-card" style="display:none;">
-                <div class="flex-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h2 id="filtered-title" style="margin-bottom: 0;">Filtered Songs</h2>
-                    <button onclick="document.getElementById('filtered-songs-card').style.display='none'" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Close</button>
+                    <button onclick="document.getElementById('filtered-songs-card').style.display='none'" class="secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Close</button>
                 </div>
                 <table>
                     <thead>
-                        <tr><th>Title</th><th>Artist</th><th>Album</th><th>Duration</th></tr>
+                        <tr><th>Play</th><th>Title</th><th>Artist</th><th>Album</th><th>Duration</th></tr>
                     </thead>
                     <tbody id="filtered-songs-table-body"></tbody>
                 </table>
@@ -456,7 +665,7 @@
 
                     <table>
                         <thead>
-                            <tr><th>Title</th><th>Artist</th><th>Action</th></tr>
+                            <tr><th>Play</th><th>Title</th><th>Artist</th><th>Action</th></tr>
                         </thead>
                         <tbody id="playlist-songs-table-body"></tbody>
                     </table>
@@ -465,19 +674,116 @@
         </div>
     </main>
 
+    <!-- STICKY BOTTOM AUDIO PLAYER -->
+    <div id="sticky-player">
+        <div class="player-info">
+            <div class="album-art-placeholder">🎵</div>
+            <div>
+                <div id="player-song-title" style="font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">No Track Selected</div>
+                <div id="player-song-artist" style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">Select a song to play</div>
+            </div>
+        </div>
+
+        <div class="player-controls">
+            <div class="player-buttons">
+                <button class="control-btn" onclick="playPrevious()" title="Previous">⏮</button>
+                <button class="control-btn play-pause" id="play-pause-btn" onclick="togglePlayPause()" title="Play/Pause">▶</button>
+                <button class="control-btn" onclick="playNext()" title="Next">⏭</button>
+            </div>
+            <div class="progress-bar-container">
+                <span id="current-time">0:00</span>
+                <input type="range" class="seek-slider" id="seek-slider" value="0" min="0" max="100" oninput="seekAudio(this.value)">
+                <span id="total-duration">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-volume">
+            <span>🔊</span>
+            <input type="range" class="seek-slider" id="volume-slider" value="80" min="0" max="100" oninput="setVolume(this.value)" style="max-width: 100px;">
+        </div>
+    </div>
+
     <div id="toast"></div>
 
+    <audio id="audio-element" preload="none"></audio>
+
     <script>
-        let currentSelectedPlaylistId = null;
-        let allLibrarySongs = [];
+        // --- THREE.JS 3D TURNTABLE SETUP ---
+        let scene, camera, renderer, vinylRecord, tonearm;
+        let isVinylSpinning = false;
+
+        function init3D() {
+            const container = document.getElementById('turntable-container');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 6, 5);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-3d'), antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0x8b5cf6, 3, 50);
+            pointLight.position.set(2, 5, 2);
+            scene.add(pointLight);
+
+            // Turntable Platter Base
+            const platterGeo = new THREE.CylinderGeometry(2.2, 2.2, 0.2, 32);
+            const platterMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 });
+            const platter = new THREE.Mesh(platterGeo, platterMat);
+            platter.position.y = -0.1;
+            scene.add(platter);
+
+            // Vinyl Record Mesh Group
+            vinylRecord = new THREE.Group();
+            
+            // Vinyl Black Disc
+            const vinylGeo = new THREE.CylinderGeometry(2.0, 2.0, 0.05, 64);
+            const vinylMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.9, roughness: 0.3 });
+            const vinylMesh = new THREE.Mesh(vinylGeo, vinylMat);
+            vinylRecord.add(vinylMesh);
+
+            // Center Label (Violet)
+            const labelGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.06, 32);
+            const labelMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.5 });
+            const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+            vinylRecord.add(labelMesh);
+
+            scene.add(vinylRecord);
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+                if (isVinylSpinning && vinylRecord) {
+                    vinylRecord.rotation.y += 0.03;
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', init3D);
+
+        // --- AUDIO PLAYER STATE & LOGIC ---
+        const audioElement = document.getElementById('audio-element');
+        let currentPlaylistQueue = [];
+        let currentIndex = 0;
+        let currentPlayingSong = null;
 
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
             toast.className = `show ${type}`;
             toast.innerHTML = `${type === 'success' ? '✅' : '⚠️'} ${message}`;
-            setTimeout(() => {
-                toast.className = '';
-            }, 3000);
+            setTimeout(() => { toast.className = ''; }, 3000);
         }
 
         async function updateStats() {
@@ -497,6 +803,7 @@
                 document.getElementById('stat-artists').innerText = artists.length;
                 document.getElementById('stat-albums').innerText = albums.length;
                 document.getElementById('stat-playlists').innerText = playlists.length;
+                currentPlaylistQueue = songs;
             } catch(e) {}
         }
 
@@ -518,26 +825,27 @@
             return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
         }
 
-        // --- SONGS & SEARCH ---
         async function loadSongs(searchQuery = '') {
             let url = '/api/songs';
             if (searchQuery) url += `?search=${encodeURIComponent(searchQuery)}`;
             const res = await fetch(url);
-            allLibrarySongs = await res.json();
+            const songs = await res.json();
+            currentPlaylistQueue = songs;
             
             const tbody = document.getElementById('songs-table-body');
-            if (allLibrarySongs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found.</td></tr>`;
+            if (songs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = allLibrarySongs.map(s => `
+            tbody.innerHTML = songs.map((s, idx) => `
                 <tr>
+                    <td><button onclick="playSongObject(${idx})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">▶ Play</button></td>
                     <td style="font-weight: 600; color: var(--text-main);">${s.title}</td>
                     <td><span class="badge">${s.artist}</span></td>
                     <td style="color: var(--text-muted);">${s.album}</td>
                     <td style="font-variant-numeric: tabular-nums;">${formatDuration(s.durationSeconds)}</td>
-                    <td><button class="danger" onclick="deleteSong(${s.id})">Delete</button></td>
+                    <td><button class="danger" onclick="deleteSong(${s.id})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Delete</button></td>
                 </tr>
             `).join('');
             updateStats();
@@ -548,13 +856,89 @@
             loadSongs(query);
         }
 
+        function playSongObject(index) {
+            if (index < 0 || index >= currentPlaylistQueue.length) return;
+            currentIndex = index;
+            currentPlayingSong = currentPlaylistQueue[currentIndex];
+
+            audioElement.src = currentPlayingSong.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+            audioElement.play();
+            isVinylSpinning = true;
+
+            document.getElementById('play-pause-btn').innerText = '⏸';
+            document.getElementById('player-song-title').innerText = currentPlayingSong.title;
+            document.getElementById('player-song-artist').innerText = currentPlayingSong.artist;
+            document.getElementById('current-playing-title').innerText = currentPlayingSong.title;
+            document.getElementById('current-playing-artist').innerText = currentPlayingSong.artist;
+            document.getElementById('deck-status').innerText = 'PLAYING';
+            document.getElementById('deck-status').style.background = 'rgba(16, 185, 129, 0.2)';
+            document.getElementById('deck-status').style.color = 'var(--success)';
+            showToast(`Now Playing: ${currentPlayingSong.title} by ${currentPlayingSong.artist}`);
+        }
+
+        function togglePlayPause() {
+            if (!currentPlayingSong && currentPlaylistQueue.length > 0) {
+                playSongObject(0);
+                return;
+            }
+            if (audioElement.paused) {
+                audioElement.play();
+                isVinylSpinning = true;
+                document.getElementById('play-pause-btn').innerText = '⏸';
+                document.getElementById('deck-status').innerText = 'PLAYING';
+                document.getElementById('deck-status').style.color = 'var(--success)';
+            } else {
+                audioElement.pause();
+                isVinylSpinning = false;
+                document.getElementById('play-pause-btn').innerText = '▶';
+                document.getElementById('deck-status').innerText = 'PAUSED';
+                document.getElementById('deck-status').style.color = 'var(--text-muted)';
+            }
+        }
+
+        function playNext() {
+            if (currentPlaylistQueue.length === 0) return;
+            currentIndex = (currentIndex + 1) % currentPlaylistQueue.length;
+            playSongObject(currentIndex);
+        }
+
+        function playPrevious() {
+            if (currentPlaylistQueue.length === 0) return;
+            currentIndex = (currentIndex - 1 + currentPlaylistQueue.length) % currentPlaylistQueue.length;
+            playSongObject(currentIndex);
+        }
+
+        audioElement.addEventListener('timeupdate', () => {
+            if (!isNaN(audioElement.duration)) {
+                const progress = (audioElement.currentTime / audioElement.duration) * 100;
+                document.getElementById('seek-slider').value = progress;
+                document.getElementById('current-time').innerText = formatDuration(Math.floor(audioElement.currentTime));
+                document.getElementById('total-duration').innerText = formatDuration(Math.floor(audioElement.duration));
+            }
+        });
+
+        audioElement.addEventListener('ended', () => {
+            playNext();
+        });
+
+        function seekAudio(val) {
+            if (!isNaN(audioElement.duration)) {
+                audioElement.currentTime = (val / 100) * audioElement.duration;
+            }
+        }
+
+        function setVolume(val) {
+            audioElement.volume = val / 100;
+        }
+
         async function handleSongSubmit(e) {
             e.preventDefault();
             const song = {
                 title: document.getElementById('song-title').value,
                 artist: document.getElementById('song-artist').value,
                 album: document.getElementById('song-album').value,
-                durationSeconds: parseInt(document.getElementById('song-duration').value)
+                durationSeconds: parseInt(document.getElementById('song-duration').value),
+                audioUrl: document.getElementById('song-audio-url').value
             };
             await fetch('/api/songs', {
                 method: 'POST',
@@ -570,7 +954,6 @@
             if (confirm('Delete this track from library?')) {
                 await fetch(`/api/songs/${id}`, { method: 'DELETE' });
                 loadSongs();
-                if (currentSelectedPlaylistId) selectPlaylist(currentSelectedPlaylistId);
                 showToast('Track deleted successfully.', 'error');
             }
         }
@@ -583,7 +966,7 @@
             tbody.innerHTML = artists.map(a => `
                 <tr>
                     <td class="clickable" onclick="filterByArtist('${a}')">${a}</td>
-                    <td><button onclick="prepareRenameArtist('${a}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Rename</button></td>
+                    <td><button onclick="prepareRenameArtist('${a}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" class="secondary">Rename</button></td>
                 </tr>
             `).join('');
             updateStats();
@@ -596,7 +979,7 @@
             tbody.innerHTML = albums.map(al => `
                 <tr>
                     <td class="clickable" onclick="filterByAlbum('${al}')">${al}</td>
-                    <td><button onclick="prepareRenameAlbum('${al}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Rename</button></td>
+                    <td><button onclick="prepareRenameAlbum('${al}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" class="secondary">Rename</button></td>
                 </tr>
             `).join('');
             updateStats();
@@ -662,8 +1045,9 @@
             document.getElementById('filtered-songs-card').style.display = 'block';
             document.getElementById('filtered-title').innerText = title;
             const tbody = document.getElementById('filtered-songs-table-body');
-            tbody.innerHTML = songs.map(s => `
+            tbody.innerHTML = songs.map((s, idx) => `
                 <tr>
+                    <td><button onclick="playSongObject(${idx})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">▶ Play</button></td>
                     <td style="font-weight: 600;">${s.title}</td>
                     <td><span class="badge">${s.artist}</span></td>
                     <td style="color: var(--text-muted);">${s.album}</td>
@@ -684,7 +1068,7 @@
             tbody.innerHTML = playlists.map(p => `
                 <tr>
                     <td class="clickable" onclick="selectPlaylist(${p.id})" style="font-weight: 600;">📁 ${p.name}</td>
-                    <td><button class="danger" onclick="deletePlaylist(${p.id})">Delete</button></td>
+                    <td><button class="danger" onclick="deletePlaylist(${p.id})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Delete</button></td>
                 </tr>
             `).join('');
             updateStats();
@@ -726,16 +1110,18 @@
             document.getElementById('playlist-detail-card').style.display = 'block';
             document.getElementById('current-playlist-name').innerText = `📁 ${playlist.name}`;
             document.getElementById('playlist-duration-badge').innerText = `Total Duration: ${formatDuration(playlist.totalDurationSeconds)}`;
+            currentPlaylistQueue = playlist.songs;
 
             const tbody = document.getElementById('playlist-songs-table-body');
             if (playlist.songs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">This playlist is empty. Add tracks below!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">This playlist is empty. Add tracks below!</td></tr>`;
             } else {
-                tbody.innerHTML = playlist.songs.map(s => `
+                tbody.innerHTML = playlist.songs.map((s, idx) => `
                     <tr>
+                        <td><button onclick="playSongObject(${idx})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">▶ Play</button></td>
                         <td style="font-weight: 600;">${s.title}</td>
                         <td><span class="badge">${s.artist}</span></td>
-                        <td><button class="danger" onclick="removeSongFromPlaylist(${id}, ${s.id})">Remove</button></td>
+                        <td><button class="danger" onclick="removeSongFromPlaylist(${id}, ${s.id})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Remove</button></td>
                     </tr>
                 `).join('');
             }
