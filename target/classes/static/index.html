@@ -7,7 +7,6 @@
     <!-- Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        /* Theme Palettes */
         :root[data-theme="violet"] {
             --primary: #8b5cf6;
             --primary-light: #a78bfa;
@@ -190,9 +189,7 @@
         }
 
         @media(max-width: 1024px) {
-            .hero-3d-grid {
-                grid-template-columns: 1fr;
-            }
+            .hero-3d-grid { grid-template-columns: 1fr; }
         }
 
         .card {
@@ -206,9 +203,7 @@
             overflow: hidden;
             transition: border-color 0.3s;
         }
-        .card:hover {
-            border-color: rgba(139, 92, 246, 0.3);
-        }
+        .card:hover { border-color: rgba(139, 92, 246, 0.3); }
 
         .card h2 {
             font-size: 1.15rem;
@@ -254,7 +249,6 @@
             align-items: center;
         }
 
-        /* Equalizer Bars */
         .eq-bars {
             display: flex;
             gap: 3px;
@@ -318,9 +312,7 @@
             box-shadow: 0 6px 25px var(--glow);
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
+        button:active { transform: scale(0.98); }
 
         button.danger {
             background-color: rgba(244, 63, 94, 0.15);
@@ -328,18 +320,13 @@
             border: 1px solid rgba(244, 63, 94, 0.3);
             box-shadow: none;
         }
-        button.danger:hover {
-            background-color: var(--danger);
-            color: white;
-        }
+        button.danger:hover { background-color: var(--danger); color: white; }
 
         button.secondary {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border);
         }
-        button.secondary:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
+        button.secondary:hover { background: rgba(255, 255, 255, 0.15); }
 
         table {
             width: 100%;
@@ -361,13 +348,8 @@
             letter-spacing: 0.05em;
         }
 
-        tr {
-            transition: background-color 0.15s;
-        }
-
-        tr:hover {
-            background-color: var(--bg-surface-hover);
-        }
+        tr { transition: background-color 0.15s; }
+        tr:hover { background-color: var(--bg-surface-hover); }
 
         .grid-2 {
             display: grid;
@@ -396,18 +378,19 @@
             color: var(--primary-light);
             font-weight: 500;
         }
-        .clickable:hover {
-            color: var(--text-main);
-            text-decoration: underline;
-        }
+        .clickable:hover { color: var(--text-main); text-decoration: underline; }
 
-        .search-container {
-            position: relative;
+        .search-bar-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
             margin-bottom: 1.5rem;
         }
-        .search-container input {
-            padding-left: 2.75rem;
+        .search-container {
+            position: relative;
+            flex: 1;
         }
+        .search-container input { padding-left: 2.75rem; }
         .search-icon {
             position: absolute;
             left: 1rem;
@@ -514,6 +497,15 @@
             transform: scale(1.08);
         }
 
+        .favorite-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .favorite-btn:hover { transform: scale(1.2); }
+
         /* Toast notification */
         #toast {
             position: fixed;
@@ -542,7 +534,7 @@
 
     <header>
         <div class="logo">
-            🎧 <span>Aura 3D Music Suite</span>
+            🎧 <span>Aura 3D Ultimate Music Suite</span>
         </div>
         <div class="stats-ribbon" id="stats-ribbon">
             <div class="stat-item">Songs: <b id="stat-songs">0</b></div>
@@ -611,14 +603,18 @@
             </div>
 
             <div class="card" style="margin-top: 2rem;">
-                <div class="search-container">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="search-input" placeholder="Search tracks by title or artist (Press '/' to focus)..." oninput="handleSearch()">
+                <div class="search-bar-row">
+                    <div class="search-container">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" placeholder="Search tracks by title or artist (Press '/' to focus)..." oninput="handleSearch()">
+                    </div>
+                    <button class="secondary" onclick="toggleFavoritesFilter()" id="favorites-filter-btn" style="white-space: nowrap;">⭐ Favorites Only</button>
                 </div>
                 <h2>Music Catalog</h2>
                 <table>
                     <thead>
                         <tr>
+                            <th>Fav</th>
                             <th>Play</th>
                             <th>Title</th>
                             <th>Artist</th>
@@ -708,7 +704,10 @@
                 <div class="card" id="playlist-detail-card" style="display:none;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
                         <h2 id="current-playlist-name" style="margin-bottom: 0;">Playlist Details</h2>
-                        <span class="badge" id="playlist-duration-badge">00:00</span>
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
+                            <button class="secondary" onclick="exportPlaylistJson()" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">📥 Export JSON</button>
+                            <span class="badge" id="playlist-duration-badge">00:00</span>
+                        </div>
                     </div>
 
                     <div style="margin-bottom: 1.25rem;" class="form-grid">
@@ -853,6 +852,9 @@
         let currentPlayingSong = null;
         let isPlaying = false;
         let showVideo = false;
+        let favoritesOnlyFilter = false;
+        let cachedSongs = [];
+        let currentLoadedPlaylist = null;
 
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
@@ -878,7 +880,10 @@
                 document.getElementById('stat-artists').innerText = artists.length;
                 document.getElementById('stat-albums').innerText = albums.length;
                 document.getElementById('stat-playlists').innerText = playlists.length;
-                currentPlaylistQueue = songs;
+                cachedSongs = songs;
+                if (!favoritesOnlyFilter && currentPlaylistQueue.length === 0) {
+                    currentPlaylistQueue = songs;
+                }
             } catch(e) {}
         }
 
@@ -904,17 +909,27 @@
             let url = '/api/songs';
             if (searchQuery) url += `?search=${encodeURIComponent(searchQuery)}`;
             const res = await fetch(url);
-            const songs = await res.json();
+            let songs = await res.json();
+            cachedSongs = songs;
+
+            if (favoritesOnlyFilter) {
+                songs = songs.filter(s => s.favorite);
+            }
             currentPlaylistQueue = songs;
             
             const tbody = document.getElementById('songs-table-body');
             if (songs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tracks found.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = songs.map((s, idx) => `
                 <tr>
+                    <td>
+                        <button class="favorite-btn" onclick="toggleFavorite(${s.id})" title="Toggle Favorite">
+                            ${s.favorite ? '⭐' : '☆'}
+                        </button>
+                    </td>
                     <td><button onclick="playSongObject(${idx})" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">▶ Play</button></td>
                     <td style="font-weight: 600; color: var(--text-main);">${s.title}</td>
                     <td><span class="badge">${s.artist}</span></td>
@@ -924,6 +939,19 @@
                 </tr>
             `).join('');
             updateStats();
+        }
+
+        function toggleFavoritesFilter() {
+            favoritesOnlyFilter = !favoritesOnlyFilter;
+            const btn = document.getElementById('favorites-filter-btn');
+            btn.style.background = favoritesOnlyFilter ? 'var(--primary)' : 'rgba(255, 255, 255, 0.08)';
+            loadSongs();
+        }
+
+        async function toggleFavorite(id) {
+            await fetch(`/api/songs/${id}/favorite`, { method: 'PUT' });
+            loadSongs();
+            showToast('Updated favorites!');
         }
 
         function handleSearch() {
@@ -1170,6 +1198,7 @@
             currentSelectedPlaylistId = id;
             const res = await fetch(`/api/playlists/${id}`);
             const playlist = await res.json();
+            currentLoadedPlaylist = playlist;
             
             document.getElementById('playlist-detail-card').style.display = 'block';
             document.getElementById('current-playlist-name').innerText = `📁 ${playlist.name}`;
@@ -1194,6 +1223,18 @@
             const allSongs = await songsRes.json();
             const select = document.getElementById('add-song-select');
             select.innerHTML = allSongs.map(s => `<option value="${s.id}">${s.title} — ${s.artist}</option>`).join('');
+        }
+
+        function exportPlaylistJson() {
+            if (!currentLoadedPlaylist) return;
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentLoadedPlaylist, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `${currentLoadedPlaylist.name.toLowerCase().replace(/\s+/g, '_')}_playlist.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Playlist exported as JSON successfully!');
         }
 
         async function handleAddSongToPlaylist() {

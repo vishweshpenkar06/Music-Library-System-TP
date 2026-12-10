@@ -9,7 +9,8 @@ CREATE TABLE songs (
     album VARCHAR(255) NOT NULL,
     duration_seconds INT NOT NULL,
     audio_url VARCHAR(500),
-    youtube_id VARCHAR(100)
+    youtube_id VARCHAR(100),
+    is_favorite BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE playlists (

@@ -17,13 +17,13 @@ public class SongRepository {
     }
 
     public List<Song> findAll() {
-        return jdbcTemplate.query("SELECT * FROM songs", new BeanPropertyRowMapper<>(Song.class));
+        return jdbcTemplate.query("SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs", new BeanPropertyRowMapper<>(Song.class));
     }
 
     public List<Song> searchByTitleOrArtist(String query) {
         String pattern = "%" + query.toLowerCase() + "%";
         return jdbcTemplate.query(
-            "SELECT * FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ?",
             new BeanPropertyRowMapper<>(Song.class), pattern, pattern
         );
     }
@@ -38,14 +38,14 @@ public class SongRepository {
 
     public List<Song> findByArtist(String artist) {
         return jdbcTemplate.query(
-            "SELECT * FROM songs WHERE artist = ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE artist = ?",
             new BeanPropertyRowMapper<>(Song.class), artist
         );
     }
 
     public List<Song> findByAlbum(String album) {
         return jdbcTemplate.query(
-            "SELECT * FROM songs WHERE album = ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE album = ?",
             new BeanPropertyRowMapper<>(Song.class), album
         );
     }
@@ -58,6 +58,10 @@ public class SongRepository {
         jdbcTemplate.update("UPDATE songs SET album = ? WHERE album = ?", newAlbum, oldAlbum);
     }
 
+    public void toggleFavorite(int id) {
+        jdbcTemplate.update("UPDATE songs SET is_favorite = NOT is_favorite WHERE id = ?", id);
+    }
+
     public void save(Song song) {
         String url = song.getAudioUrl() != null && !song.getAudioUrl().isBlank() 
                      ? song.getAudioUrl() 
@@ -66,8 +70,8 @@ public class SongRepository {
                      ? song.getYoutubeId()
                      : "fJ9rUzIMcZQ";
         jdbcTemplate.update(
-            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url, youtube_id) VALUES (?, ?, ?, ?, ?, ?)",
-            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url, ytid
+            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url, ytid, false
         );
     }
 

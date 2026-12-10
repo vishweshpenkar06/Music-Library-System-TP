@@ -8,10 +8,11 @@ public class Song {
     private int durationSeconds;
     private String audioUrl;
     private String youtubeId;
+    private boolean favorite;
 
     public Song() {}
 
-    public Song(int id, String title, String artist, String album, int durationSeconds, String audioUrl, String youtubeId) {
+    public Song(int id, String title, String artist, String album, int durationSeconds, String audioUrl, String youtubeId, boolean favorite) {
         this.id = id;
         this.title = title;
         this.artist = artist;
@@ -19,6 +20,7 @@ public class Song {
         this.durationSeconds = durationSeconds;
         this.audioUrl = audioUrl;
         this.youtubeId = youtubeId;
+        this.favorite = favorite;
     }
 
     public int getId() { return id; }
@@ -41,4 +43,7 @@ public class Song {
 
     public String getYoutubeId() { return youtubeId; }
     public void setYoutubeId(String youtubeId) { this.youtubeId = youtubeId; }
+
+    public boolean isFavorite() { return favorite; }
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
 }

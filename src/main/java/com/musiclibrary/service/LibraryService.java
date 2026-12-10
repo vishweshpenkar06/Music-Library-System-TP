@@ -44,6 +44,10 @@ public class LibraryService {
         songRepository.deleteById(id);
     }
 
+    public void toggleFavorite(int id) {
+        songRepository.toggleFavorite(id);
+    }
+
     public List<String> getArtists() {
         return songRepository.findDistinctArtists();
     }

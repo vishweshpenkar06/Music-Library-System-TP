@@ -37,6 +37,12 @@ public class LibraryController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/songs/{id}/favorite")
+    public ResponseEntity<Void> toggleFavorite(@PathVariable int id) {
+        libraryService.toggleFavorite(id);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/artists")
     public List<String> getArtists() {
         return libraryService.getArtists();
