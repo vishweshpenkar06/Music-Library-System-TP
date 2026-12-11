@@ -31,6 +31,7 @@ interface Song {
   durationSeconds: number;
   audioUrl: string | null;
   youtubeId: string | null;
+  coverUrl: string | null;
   favorite: boolean;
 }
 
@@ -66,6 +67,7 @@ function fmt(sec: number): string {
 }
 
 function thumb(song: Song | null | undefined): string {
+  if (song?.coverUrl) return song.coverUrl;
   return song?.youtubeId ? `https://img.youtube.com/vi/${song.youtubeId}/mqdefault.jpg` : '';
 }
 

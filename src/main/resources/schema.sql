@@ -10,6 +10,7 @@ CREATE TABLE songs (
     duration_seconds INT NOT NULL,
     audio_url VARCHAR(500),
     youtube_id VARCHAR(100),
+    cover_url VARCHAR(500),
     is_favorite BOOLEAN DEFAULT FALSE
 );
 

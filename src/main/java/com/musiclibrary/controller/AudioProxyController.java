@@ -35,7 +35,11 @@ import java.util.concurrent.ConcurrentHashMap;
 @CrossOrigin(origins = "*")
 public class AudioProxyController {
 
-    private static final Set<String> ALLOWED_HOSTS = Set.of("www.soundhelix.com");
+    private static final Set<String> ALLOWED_HOSTS = Set.of(
+            "www.soundhelix.com",
+            "audio-ssl.itunes.apple.com",
+            "audio.itunes.apple.com"
+    );
     private static final int MAX_CACHE_ENTRIES = 8;
 
     private final HttpClient client = HttpClient.newBuilder()
@@ -57,7 +61,8 @@ public class AudioProxyController {
         }
         if (!"https".equalsIgnoreCase(uri.getScheme())
                 || uri.getHost() == null
-                || !ALLOWED_HOSTS.contains(uri.getHost().toLowerCase())) {
+                || !(ALLOWED_HOSTS.contains(uri.getHost().toLowerCase())
+                     || uri.getHost().toLowerCase().endsWith(".itunes.apple.com"))) {
             return ResponseEntity.badRequest().build();
         }
         try {

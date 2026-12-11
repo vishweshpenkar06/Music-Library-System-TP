@@ -17,13 +17,13 @@ public class SongRepository {
     }
 
     public List<Song> findAll() {
-        return jdbcTemplate.query("SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs", new BeanPropertyRowMapper<>(Song.class));
+        return jdbcTemplate.query("SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite as favorite FROM songs", new BeanPropertyRowMapper<>(Song.class));
     }
 
     public List<Song> searchByTitleOrArtist(String query) {
         String pattern = "%" + query.toLowerCase() + "%";
         return jdbcTemplate.query(
-            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ? ORDER BY title",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite as favorite FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ? ORDER BY title",
             new BeanPropertyRowMapper<>(Song.class), pattern, pattern
         );
     }
@@ -38,14 +38,14 @@ public class SongRepository {
 
     public List<Song> findByArtist(String artist) {
         return jdbcTemplate.query(
-            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE artist = ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite as favorite FROM songs WHERE artist = ?",
             new BeanPropertyRowMapper<>(Song.class), artist
         );
     }
 
     public List<Song> findByAlbum(String album) {
         return jdbcTemplate.query(
-            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE album = ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite as favorite FROM songs WHERE album = ?",
             new BeanPropertyRowMapper<>(Song.class), album
         );
     }
@@ -64,7 +64,7 @@ public class SongRepository {
 
     public List<Song> findFavorites() {
         return jdbcTemplate.query(
-            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE is_favorite = TRUE ORDER BY title",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite as favorite FROM songs WHERE is_favorite = TRUE ORDER BY title",
             new BeanPropertyRowMapper<>(Song.class)
         );
     }
@@ -77,8 +77,8 @@ public class SongRepository {
                      ? song.getYoutubeId()
                      : "fJ9rUzIMcZQ";
         jdbcTemplate.update(
-            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url, ytid, false
+            "INSERT INTO songs (title, artist, album, duration_seconds, audio_url, youtube_id, cover_url, is_favorite) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            song.getTitle(), song.getArtist(), song.getAlbum(), song.getDurationSeconds(), url, ytid, song.getCoverUrl(), false
         );
     }
 
