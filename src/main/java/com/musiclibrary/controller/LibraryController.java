@@ -43,6 +43,11 @@ public class LibraryController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/songs/favorites")
+    public List<Song> getFavorites() {
+        return libraryService.getFavorites();
+    }
+
     @GetMapping("/artists")
     public List<String> getArtists() {
         return libraryService.getArtists();

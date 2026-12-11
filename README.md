@@ -38,6 +38,9 @@ Once started, open your browser and navigate to:
 3. **Create & Delete Playlists:** Create new playlists by name and delete existing ones.
 4. **Manage Albums / Artists:** View distinct lists of artists and albums, filter songs by clicking any artist/album, and rename an artist or album across all songs in one click.
 5. **Display Playlist:** Select any playlist to view its songs, see formatted total duration (`mm:ss`), add songs from the library, and remove songs from it.
+6. **Real-Time Playback (Aura 3D Suite):** Every song stores a `youtube_id` and plays the real original track via the embedded YouTube player — with a spinning 3D Three.js turntable, a 2D audio-style visualizer, seek bar, volume, speed control, shuffle/repeat, a slide-in play queue, recently-played chips, lyrics lookup, favorites (`PUT /api/songs/{id}/favorite`, `GET /api/songs/favorites`), artist/album cards with song counts, search-match highlighting, sorting, keyboard shortcuts (`Space`, `←`/`→`, `/`, `Q`, `S`), and four switchable color themes.
+
+**API endpoints:** `GET/POST /api/songs`, `DELETE /api/songs/{id}`, `PUT /api/songs/{id}/favorite`, `GET /api/songs/favorites`, `GET /api/artists`, `GET /api/artists/{artist}/songs`, `PUT /api/artists/rename`, `GET /api/albums`, `GET /api/albums/{album}/songs`, `PUT /api/albums/rename`, `GET/POST /api/playlists`, `GET/DELETE /api/playlists/{id}`, `POST/DELETE /api/playlists/{playlistId}/songs/{songId}`.
 
 ---
 

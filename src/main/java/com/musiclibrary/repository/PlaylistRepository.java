@@ -30,7 +30,7 @@ public class PlaylistRepository {
             return null;
         }
         Playlist playlist = playlists.get(0);
-        String sql = "SELECT s.* FROM songs s JOIN playlist_songs ps ON s.id = ps.song_id WHERE ps.playlist_id = ?";
+        String sql = "SELECT s.id, s.title, s.artist, s.album, s.duration_seconds, s.audio_url, s.youtube_id, s.is_favorite as favorite FROM songs s JOIN playlist_songs ps ON s.id = ps.song_id WHERE ps.playlist_id = ?";
         List<Song> songs = jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Song.class), id);
         playlist.setSongs(songs);
         return playlist;

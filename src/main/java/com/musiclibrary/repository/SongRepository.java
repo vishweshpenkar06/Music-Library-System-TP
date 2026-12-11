@@ -23,7 +23,7 @@ public class SongRepository {
     public List<Song> searchByTitleOrArtist(String query) {
         String pattern = "%" + query.toLowerCase() + "%";
         return jdbcTemplate.query(
-            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ?",
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE LOWER(title) LIKE ? OR LOWER(artist) LIKE ? ORDER BY title",
             new BeanPropertyRowMapper<>(Song.class), pattern, pattern
         );
     }
@@ -60,6 +60,13 @@ public class SongRepository {
 
     public void toggleFavorite(int id) {
         jdbcTemplate.update("UPDATE songs SET is_favorite = NOT is_favorite WHERE id = ?", id);
+    }
+
+    public List<Song> findFavorites() {
+        return jdbcTemplate.query(
+            "SELECT id, title, artist, album, duration_seconds, audio_url, youtube_id, is_favorite as favorite FROM songs WHERE is_favorite = TRUE ORDER BY title",
+            new BeanPropertyRowMapper<>(Song.class)
+        );
     }
 
     public void save(Song song) {

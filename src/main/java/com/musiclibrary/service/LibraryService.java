@@ -48,6 +48,10 @@ public class LibraryService {
         songRepository.toggleFavorite(id);
     }
 
+    public List<Song> getFavorites() {
+        return songRepository.findFavorites();
+    }
+
     public List<String> getArtists() {
         return songRepository.findDistinctArtists();
     }
